@@ -6,6 +6,7 @@ import { useTheme, type Theme } from '@/theme';
 
 type ScreenProps = PropsWithChildren<{
   edges?: readonly Edge[];
+  padded?: boolean;
   style?: StyleProp<ViewStyle>;
 }>;
 
@@ -14,6 +15,7 @@ const DEFAULT_EDGES: readonly Edge[] = ['top', 'bottom'];
 export function Screen({
   children,
   edges = DEFAULT_EDGES,
+  padded = true,
   style,
 }: ScreenProps) {
   const theme = useTheme();
@@ -21,7 +23,9 @@ export function Screen({
 
   return (
     <SafeAreaView edges={edges} style={styles.safeArea}>
-      <View style={[styles.content, style]}>{children}</View>
+      <View style={[styles.content, padded && styles.padded, style]}>
+        {children}
+      </View>
     </SafeAreaView>
   );
 }
@@ -34,6 +38,8 @@ const createStyles = ({ colors, spacing }: Theme) =>
     },
     content: {
       flex: 1,
+    },
+    padded: {
       padding: spacing.lg,
     },
   });

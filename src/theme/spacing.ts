@@ -14,5 +14,3 @@ export const radius = {
   pill: 999,
 } as const;
 
-export type SpacingToken = keyof typeof spacing;
-export type RadiusToken = keyof typeof radius;

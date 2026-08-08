@@ -12,6 +12,25 @@ export type UseAsyncResult<T> = AsyncState<T> & {
 
 const IDLE = { status: 'idle', data: null, error: null } as const;
 
+function toError(cause: unknown): Error {
+  if (cause instanceof Error) {
+    return cause;
+  }
+
+  if (typeof cause === 'object' && cause !== null) {
+    const { name, message } = cause as { name?: unknown; message?: unknown };
+    const error = new Error(
+      typeof message === 'string' ? message : String(cause),
+    );
+    if (typeof name === 'string') {
+      error.name = name;
+    }
+    return error;
+  }
+
+  return new Error(String(cause));
+}
+
 export function useAsync<T>(
   asyncFn: () => Promise<T>,
   { immediate = true }: { immediate?: boolean } = {},
@@ -29,18 +48,22 @@ export function useAsync<T>(
     };
   }, []);
 
+  const runIdRef = useRef(0);
+
   const run = useCallback(async () => {
+    const runId = ++runIdRef.current;
+    const isCurrent = () => mountedRef.current && runId === runIdRef.current;
+
     setState(prev => ({ status: 'loading', data: prev.data, error: null }));
 
     try {
       const data = await fnRef.current();
-      if (mountedRef.current) {
+      if (isCurrent()) {
         setState({ status: 'success', data, error: null });
       }
     } catch (cause) {
-      const error = cause instanceof Error ? cause : new Error(String(cause));
-      if (mountedRef.current) {
-        setState({ status: 'error', data: null, error });
+      if (isCurrent()) {
+        setState({ status: 'error', data: null, error: toError(cause) });
       }
     }
   }, []);

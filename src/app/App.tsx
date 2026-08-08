@@ -1,7 +1,7 @@
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { HomeScreen } from '@/screens/HomeScreen';
+import { AppNavigator } from '@/navigation/AppNavigator';
 import { useTheme } from '@/theme';
 
 export default function App() {
@@ -18,7 +18,7 @@ function AppContent() {
   return (
     <>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      <HomeScreen />
+      <AppNavigator />
     </>
   );
 }

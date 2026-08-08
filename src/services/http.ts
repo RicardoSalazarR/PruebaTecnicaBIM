@@ -11,6 +11,17 @@ export class HttpError extends Error {
   }
 }
 
+export class TimeoutError extends Error {
+  readonly timeoutMs: number;
+
+  constructor(timeoutMs: number) {
+    super(`La petición superó ${timeoutMs} ms`);
+    this.name = 'TimeoutError';
+    this.timeoutMs = timeoutMs;
+    Object.setPrototypeOf(this, TimeoutError.prototype);
+  }
+}
+
 export type RequestOptions = Omit<RequestInit, 'body'> & {
   body?: unknown;
   timeoutMs?: number;
@@ -35,7 +46,11 @@ export function createHttpClient(baseUrl: string) {
     { body, timeoutMs = DEFAULT_TIMEOUT_MS, headers, ...init }: RequestOptions = {},
   ): Promise<T> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
 
     try {
       const response = await fetch(`${baseUrl}${path}`, {
@@ -52,6 +67,9 @@ export function createHttpClient(baseUrl: string) {
       }
 
       return payload as T;
+    } catch (cause) {
+      
+      throw timedOut ? new TimeoutError(timeoutMs) : cause;
     } finally {
       clearTimeout(timer);
     }
@@ -61,14 +79,6 @@ export function createHttpClient(baseUrl: string) {
     request,
     get: <T>(path: string, options?: RequestOptions) =>
       request<T>(path, { ...options, method: 'GET' }),
-    post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
-      request<T>(path, { ...options, method: 'POST', body }),
-    put: <T>(path: string, body?: unknown, options?: RequestOptions) =>
-      request<T>(path, { ...options, method: 'PUT', body }),
-    patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
-      request<T>(path, { ...options, method: 'PATCH', body }),
-    delete: <T>(path: string, options?: RequestOptions) =>
-      request<T>(path, { ...options, method: 'DELETE' }),
   };
 }
 

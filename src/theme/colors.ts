@@ -9,7 +9,6 @@ const palette = {
   blue500: '#2563EB',
   blue600: '#1D4ED8',
   red500: '#D92D20',
-  green500: '#12B76A',
 } as const;
 
 export type AppColors = {
@@ -21,7 +20,6 @@ export type AppColors = {
   primary: string;
   primaryPressed: string;
   danger: string;
-  success: string;
 };
 
 export const lightColors: AppColors = {
@@ -33,7 +31,6 @@ export const lightColors: AppColors = {
   primary: palette.blue500,
   primaryPressed: palette.blue600,
   danger: palette.red500,
-  success: palette.green500,
 };
 
 export const darkColors: AppColors = {
@@ -45,5 +42,4 @@ export const darkColors: AppColors = {
   primary: palette.blue500,
   primaryPressed: palette.blue600,
   danger: palette.red500,
-  success: palette.green500,
 };
